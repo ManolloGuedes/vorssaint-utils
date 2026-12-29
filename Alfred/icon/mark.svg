@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- At most 1.97 times wider than tall, or the menu bar canvas clips it. -->
+  <g transform="translate(0 -76.8) scale(1 1.15)">
+  <path d="M424 474C330 366 196 296 92 292C52 292 40 312 38 344C28 450 28 574 38 680C40 712 52 732 92 732C196 728 330 658 424 550Z"/>
+  <path d="M600 474C694 366 828 296 932 292C972 292 984 312 986 344C996 450 996 574 986 680C984 712 972 732 932 732C828 728 694 658 600 550Z"/>
+  <rect x="446" y="418" width="132" height="188" rx="44"/>
+  </g>
+</svg>
