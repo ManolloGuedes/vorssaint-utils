@@ -209,7 +209,7 @@ See the [permissions guide](docs/PERMISSIONS.md) for which features need access 
 
 ## What you need
 
-- A Mac with Apple Silicon
+- A Mac with Apple Silicon, or an Intel Mac when you build from source
 - macOS 14 Sonoma or newer
 
 ### Build it yourself

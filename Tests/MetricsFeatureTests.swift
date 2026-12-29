@@ -769,6 +769,32 @@ enum MetricsFeatureTests {
         ) == nil, "A18 Pro remains unavailable when no CPU sensor answers")
         suite.expect(TemperatureSensorSelector.platform(brandString: "Generic CPU") == .generic,
                "other processors keep the generic CPU sensor path")
+        let intelPlatform = TemperatureSensorSelector.platform(
+            brandString: "Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz")
+        suite.expect(intelPlatform == .intel, "Intel processors use their own sensor families")
+        // Read on a MacBookPro16,1 under load.
+        let intelSensors: [(key: String, value: Double)] = [
+            ("TC0E", 98.2), ("TC0F", 102.1), ("TC0P", 68.6), ("TC1C", 86.0),
+            ("TC2C", 100.0), ("TC8C", 94.0), ("TCGC", 72.0), ("TGDD", 35.0),
+            ("TG0P", 58.5), ("Tp0P", 57.7), ("TB0T", 27.6), ("TCSA", 81.0), ("TC0T", 1.6),
+        ]
+        let intelCPUReadings = intelSensors.filter {
+            TemperatureSensorSelector.isCPUTemperatureKey($0.key, platform: intelPlatform)
+        }
+        suite.expect(intelCPUReadings.map(\.key) == ["TC0E", "TC0F", "TC0P", "TC1C", "TC2C", "TC8C"],
+               "Intel CPU discovery excludes graphics, system agent, adjustments, power supply and battery")
+        suite.expect(intelSensors.map(\.key).filter {
+            TemperatureSensorSelector.isGPUTemperatureKey($0, platform: intelPlatform)
+        } == ["TCGC", "TGDD"], "Intel GPU discovery keeps the GPU dies only")
+        suite.expectClose(TemperatureSensorSelector.displayedCPUTemperature(
+            readings: intelCPUReadings, platform: intelPlatform
+        ) ?? -1, 100.0, "Intel shows its hottest core, not the package reading above it")
+        suite.expectClose(TemperatureSensorSelector.displayedCPUTemperature(
+            readings: [("TC0P", 68.6)], platform: intelPlatform
+        ) ?? -1, 68.6, "an Intel Mac without core sensors falls back to its CPU family")
+        suite.expect(TemperatureSensorSelector.isGPUTemperatureKey("Tg0D", platform: .appleM1Family)
+                && !TemperatureSensorSelector.isGPUTemperatureKey("TGDD", platform: .appleM1Family),
+               "Apple Silicon GPU discovery is unchanged")
         suite.expect(TemperatureSensorSelector.isCPUTemperatureKey("Tf4E", platform: .appleM3Family)
                 && !TemperatureSensorSelector.isCPUTemperatureKey("Tf4E", platform: .appleM4Family)
                 && TemperatureSensorSelector.isCPUTemperatureKey("Tp01", platform: .appleM4Family),
